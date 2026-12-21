@@ -72,19 +72,6 @@ This Project:
 
 ***
 
-## sensor_vendor_fix.sh
-
-The risk control SDK will count the number of sensors in the vendor that contain "AOSP" (more than 3 indicates an emulator). When HAL lacks fused sensors,
-SensorService will provide fallback registration for 8 `AOSP` vendor sensors, and this script handles `libsensorservice.so`.
-Rename `AOSP` to `MTK!` in length, use a module-based systemless mounting approach, without modifying the system partition.
-
-- `apply`: Apply patches and generate modules | `status`: View counts | `restore`: Restore
-- 64/32-bit auto-detection, automatic handling of SELinux labels, takes effect after reboot.
-The kernel side has built-in disinfection for nanohub/sensorhub vendors, with scripts managing user mode, providing dual-layer coverage.
-After OTA: Restore → Restart → Apply
-
-***
-
 ## Acknowledgments
 [RKSU](https://github.com/rsuntk/KernelSU) – A KernelSU branch specifically for `no-GIK` kernels
 
