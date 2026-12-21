@@ -226,6 +226,8 @@ jobs:
           chmod +x FinaSU/setup.sh
           ./FinaSU/setup.sh --ref v2.1.0
           python3 ci/finasu-4.14-compat.py
+          echo "KSU_LOG: 应用 SELinux 隐藏补丁（4.14 备份 policydb 方案）"
+          patch -p1 < Patches/selinux-hide-4.14.patch || { echo "SELinux hide patch 应用失败"; exit 1; }
         else
           echo "KSU_LOG: Setup RKSU (rsuntk)"
           curl -LSs "https://raw.githubusercontent.com/rsuntk/KernelSU/main/kernel/setup.sh" | bash -s main
