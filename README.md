@@ -25,6 +25,7 @@
  - RKSU
  - BakaSU
  - SukiSU-Nova（builtin，kprobe 挂钩）
+ - FinaSU（builtin，Tracepoint 挂钩）
 
 > 📜 完整改动见 [CHANGELOG.md](CHANGELOG.md)
 ***
@@ -57,6 +58,7 @@ Upstream:
 - [x] 适配最新版[RKSU](https://github.com/rsuntk/KernelSU)
 - [x] 内置[BakaSU](https://github.com/Baka-SU/BakaSU)
 - [x] 内置 [SukiSU-Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)（builtin，kprobe 挂钩，已做 4.14 兼容适配）
+- [x] 内置 [FinaSU](https://github.com/LyraVoid/FinaSU)（builtin，Tracepoint 挂钩，已做 4.14 兼容适配）
 - [x] SELinux 隐藏
 - [x] AVC 日志欺骗
 - [x] 开放创意工坊

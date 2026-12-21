@@ -13,6 +13,7 @@ on:
           - RKSU
           - BakaSU
           - SukiSU-Nova
+          - FinaSU
 
       BBR:
         type: boolean
@@ -128,6 +129,9 @@ jobs:
         elif [ "${{ github.event.inputs.SU }}" = "SukiSU-Nova" ]; then
           echo "KSU_LOG: 选择了 SukiSU-Nova（kprobe 自动挂钩，跳过 manual hook patch）"
 
+        elif [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
+          echo "KSU_LOG: 选择了 FinaSU（默认 Tracepoint 后端，跳过 manual hook patch）"
+
         else
           echo "KSU_LOG: 未知的 SU 选项，默认使用 RKSU"
         fi
@@ -217,6 +221,11 @@ jobs:
             echo "KSU_LOG: 应用 SELinux 隐藏补丁（4.14 备份 policydb 方案）"
             patch -p1 < Patches/selinux-hide-4.14.patch || { echo "SELinux hide patch 应用失败"; exit 1; }
           fi
+        elif [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
+          echo "KSU_LOG: Setup FinaSU"
+          chmod +x FinaSU/setup.sh
+          ./FinaSU/setup.sh --ref v2.1.0
+          python3 ci/finasu-4.14-compat.py
         else
           echo "KSU_LOG: Setup RKSU (rsuntk)"
           curl -LSs "https://raw.githubusercontent.com/rsuntk/KernelSU/main/kernel/setup.sh" | bash -s main
@@ -249,6 +258,31 @@ jobs:
         export KBUILD_BUILD_USER=builder
 
         make -j$(nproc --all) O=out ARCH=arm64 mt6853-ss_defconfig
+
+        # FinaSU preinit runner 需要 UAPI 头（默认 INSTALL_HDR_PATH=$(objtree)/usr）
+        if [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
+          make O=out ARCH=arm64 headers_install
+          export KSU_REQUIRE_PREINIT=1
+        fi
+
+        # FinaSU：应用配置片段，配置只写入 out/.config，不改原源码
+        if [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
+          echo "KSU_LOG: 选择了 FinaSU，应用 FinaSU/finasu.config"
+          CFG=FinaSU/finasu.config
+          grep -vE '^[[:space:]]*(#|$)' "$CFG" | while read -r line; do
+            sym="${line%%=*}"; sym="${sym#CONFIG_}"; val="${line#*=}"
+            if [ "$val" = "y" ]; then ./scripts/config --file out/.config --enable "$sym"; else ./scripts/config --file out/.config --disable "$sym"; fi
+          done
+          if [ "${{ github.event.inputs.SUSFS }}" = "true" ]; then
+            echo "KSU_LOG: FinaSU + SUSFS -> Tracepoint 后端 + CONFIG_KSU_SUSFS"
+            ./scripts/config --file out/.config \
+              --enable KSU_SUSFS --enable KSU_HOOK_TRACEPOINT --disable KSU_HOOK_SUSFS_INLINE
+          else
+            echo "KSU_LOG: FinaSU 不启用 SUSFS -> Tracepoint 后端"
+            ./scripts/config --file out/.config \
+              --disable KSU_SUSFS --disable KSU_HOOK_SUSFS_INLINE --enable KSU_HOOK_TRACEPOINT
+          fi
+        fi
 
         # DroidSpace（配置清单对齐 Droidspaces 官方 Documentation/Kernel-Configuration.md，非 GKI）
         if [ "${{ github.event.inputs.DroidSpace }}" = "true" ]; then
@@ -407,6 +441,14 @@ jobs:
             && grep -qx 'CONFIG_KEYS=y' out/.config \
             || { echo "NoMount 或 CONFIG_KEYS 配置未生效，终止编译"; exit 1; }
 
+        if [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
+          grep -qx 'CONFIG_KSU=y' out/.config || { echo "FinaSU 配置未生效：CONFIG_KSU"; exit 1; }
+          grep -qx 'CONFIG_KSU_HOOK_TRACEPOINT=y' out/.config || { echo "FinaSU 配置未生效：CONFIG_KSU_HOOK_TRACEPOINT"; exit 1; }
+          if [ "${{ github.event.inputs.SUSFS }}" = "true" ]; then
+            grep -qx 'CONFIG_KSU_SUSFS=y' out/.config || { echo "FinaSU SUSFS 配置未生效：CONFIG_KSU_SUSFS"; exit 1; }
+          fi
+        fi
+
         # 编译
         make -j"$(nproc)" \
                 O=out \
@@ -431,6 +473,8 @@ jobs:
           NAME="MT6853-BakaSU"
         elif [ "${{ github.event.inputs.SU }}" = "SukiSU-Nova" ]; then
           NAME="MT6853-Nova"
+        elif [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
+          NAME="MT6853-FinaSU"
         else
           NAME="MT6853-RKSU"
         fi
@@ -488,6 +532,8 @@ jobs:
             echo "Root方案:  RKSU"
           elif [ "${{ github.event.inputs.SU }}" = "SukiSU-Nova" ]; then
             echo "Root方案:  SukiSU-Nova"
+          elif [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
+            echo "Root方案:  FinaSU"
           else
             echo "Root方案:  BakaSU"
           fi

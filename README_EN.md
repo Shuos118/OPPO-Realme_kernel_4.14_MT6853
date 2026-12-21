@@ -21,6 +21,7 @@ Supported Root Managers:
  - RKSU
  - BakaSU
  - SukiSU-Nova (builtin, kprobe hooks)
+ - FinaSU (builtin, Tracepoint hooks)
 ***
 
 ## How to Use?
@@ -53,6 +54,7 @@ This Project:
 - [x] Compatible with the latest [RKSU](https://github.com/rsuntk/KernelSU)
 - [x] Built-in [BakaSU](https://github.com/Baka-SU/BakaSU)
 - [x] Built-in [SukiSU-Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) (builtin, kprobe hooks, with 4.14 compatibility)
+- [x] Built-in [FinaSU](https://github.com/LyraVoid/FinaSU) (builtin, Tracepoint hooks, with 4.14 compatibility)
 - [x] SELinux hiding
 - [x] AVC log spoofing
 - [x] Open Workshop
