@@ -77,6 +77,10 @@ This Project:
 
 [BakaSU](https://github.com/Baka-SU/BakaSU) – A branch of KernelSU
 
+[SukiSU-Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) – A branch of KernelSU
+
+[FinaSU](https://github.com/LyraVoid/FinaSU) – A branch of KernelSU
+
 [NonGKI_Kernel_Build_2nd](https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd) – A project focused on No-GKI kernel compilation
 
 [Kernel-patch](https://github.com/sanba0519/Kernel-patch) – My own patch file repository

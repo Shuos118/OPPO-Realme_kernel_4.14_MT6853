@@ -82,6 +82,10 @@ Upstream:
 
 [BakaSU](https://github.com/Baka-SU/BakaSU) KernelSU 的分支
 
+[SukiSU-Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) KernelSU 的分支
+
+[FinaSU](https://github.com/LyraVoid/FinaSU) KernelSU 的分支
+
 [NonGKI_Kernel_Build_2nd](https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd) 一个专注于No-GKI内核编译的项目
 
 [Kernel-patch](https://github.com/sanba0519/Kernel-patch) 自己的patch文件repo
