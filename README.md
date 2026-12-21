@@ -72,7 +72,7 @@ Upstream:
      - [ ] So on...
 - [x] 修补bpf
 - [x] 传感器vendor消毒 过 [chunqiunativecheck](https://github.com/mingzun09/Chunqiu-Detector-Problem-solution) Miscellaneous Check(5) 检测项 
- 详情见 [sensor_vendor_fix.sh](#sensor_vendor_fixsh)
+ 详情见 [sensor_vendor_fix.sh](sensor_vendor_fix.md)
 - [x] 自动发布到[TG频道](https://t.me/mt6853o)
 
 ***
