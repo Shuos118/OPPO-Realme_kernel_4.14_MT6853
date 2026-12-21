@@ -65,6 +65,7 @@ This Project:
      - [ ] [BBG](https://github.com/vc-teahouse/Baseband-guard) anti-brick protection
      - [ ] And more...
 - [x] Patched bpf
+- [x] Sensor vendor disinfection passed [chunqunativecheck](https://github.com/mingzun09/Chunqiu-Detector-Problem-solution) Miscellaneous Check (5) Detection item [sensor_vendor_fix.sh](#sensor_vendor_fix.sh)
 - [x] Automatically published to the [TG Channel](https://t.me/mt6853o)
 
 ***
