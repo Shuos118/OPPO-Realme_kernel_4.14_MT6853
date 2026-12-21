@@ -77,19 +77,6 @@ Upstream:
 
 ***
 
-## sensor_vendor_fix.sh
-
-风控 SDK 会统计 vendor 含 `AOSP` 的传感器数量（>3 判定模拟器）。HAL 缺融合传感器时
-SensorService 会兜底注册 8 个 `AOSP` vendor 传感器，本脚本把 `libsensorservice.so`
-里的 `AOSP` 等长改写为 `MTK!`，模块方式 systemless 挂载，不动 system 分区。
-
-- `apply` 打补丁+生成模块 | `status` 查看计数 | `restore` 还原
-- 64/32 位自动探测，SELinux 标签自动处理，重启生效
-- 内核侧已内置 nanohub/sensorhub vendor 消毒，脚本管用户态，双层覆盖
-- OTA 后：restore → 重启 → apply
-
-***
-
 ## 鸣谢
 [RKSU](https://github.com/rsuntk/KernelSU) 一个专门为`no-GIK`内核的KernelSU分支
 
