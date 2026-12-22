@@ -11,7 +11,7 @@
  * Patches/selinux-hide-4.14.patch 提供。本文件只提供 feature handler
  * 与补丁引用的全局开关（兼容 Nova 的 compat_features_4_14.c 语义）。
  */
-bool ksu_selinux_hide_compat_enabled = true;
+bool ksu_selinux_hide_compat_enabled = false;
 
 bool ksu_selinux_hide_enabled = false;
 bool ksu_selinux_hide_running = false;

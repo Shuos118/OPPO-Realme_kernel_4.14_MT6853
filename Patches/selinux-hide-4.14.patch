@@ -72,7 +72,7 @@ index e98728a9c..ec83f9b6d 100644
 +		 * 返回 EACCES（与 stock 一致），避免时序侧信道。
 +		 * 内核内部的域转换（transive_to_domain）不经过这里。
 +		 */
-+		if (ksu_selinux_hide_compat_enabled && current_uid().val >= 10000 &&
++		if (0 && ksu_selinux_hide_compat_enabled && current_uid().val >= 10000 &&
 +		    size && str && str[0] && str[0] != '\n' &&
 +		    ksu_selinux_ctx_hidden(&selinux_state, value, size))
 +			return -EINVAL;
