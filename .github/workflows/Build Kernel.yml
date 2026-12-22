@@ -33,6 +33,12 @@ on:
         required: false
         default: false
 
+      NoCache:
+        type: boolean
+        description: "禁用 ccache（冷编译验证用）"
+        required: false
+        default: false
+
       TG:
         type: boolean
         description: "!!!请勿开启!!!/Don't Open"
@@ -268,6 +274,11 @@ jobs:
         export SUBARCH=arm64
         export KBUILD_BUILD_HOST=localhost
         export KBUILD_BUILD_USER=builder
+
+        if [ "${{ github.event.inputs.NoCache }}" = "true" ]; then
+          echo "KSU_LOG: NoCache=true -> CCACHE_DISABLE=1（冷编译，禁止 ccache 命中）"
+          export CCACHE_DISABLE=1
+        fi
 
         make -j$(nproc --all) O=out ARCH=arm64 mt6853-ss_defconfig
 
