@@ -521,6 +521,9 @@ static bool is_volumeup_enough(unsigned int count)
 
 int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value)
 {
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return 0;
+
     if (READ_ONCE(input_hook_stopped))
         return 0;
 

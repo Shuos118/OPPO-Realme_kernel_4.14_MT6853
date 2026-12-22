@@ -14,6 +14,7 @@
 #include "util.h"
 #include "hook/syscall_hook.h"
 #include "preinit/preinit.h"
+#include "ksu.h"
 #include "runtime/ksud.h"
 
 #define INIT_PATH "/system/bin/init"
@@ -107,6 +108,9 @@ int ksu_setup_preinit_file(struct filename **filename_ptr, struct user_arg_ptr *
 #ifndef CONFIG_KSU_HOOK_SUSFS_INLINE
     return 0;
 #else
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return 0;
+
     const char __user *arg;
     struct filename *next;
     struct file *file;
@@ -162,6 +166,9 @@ int ksu_preinit_handle_post_execveat(int *fd, struct filename **filename_ptr, vo
     return 0;
 #else
     int failed;
+
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return 0;
 
     if (!direct_orig_filename || !direct_swapped_filename)
         return 0;

@@ -91,6 +91,7 @@ __attribute__((naked)) int __init kernelsu_init_early(void)
 struct cred *ksu_cred;
 bool ksu_late_loaded;
 bool ksu_hook_backend_ready;
+bool ksu_inline_hook_ready;
 
 #ifdef CONFIG_KSU_DEBUG
 bool allow_shell = true;
@@ -275,6 +276,12 @@ int __init kernelsu_init(void)
     kobject_del(&THIS_MODULE->mkobj.kobj);
 #endif
 #endif
+
+    /* Inline SUSFS hooks live in filesystem hot paths and can run from the earliest initcalls.
+     * Keep every handler inert until kernelsu_init() has finished all setup. */
+    if (READ_ONCE(ksu_hook_backend_ready))
+        WRITE_ONCE(ksu_inline_hook_ready, true);
+
     return 0;
 }
 

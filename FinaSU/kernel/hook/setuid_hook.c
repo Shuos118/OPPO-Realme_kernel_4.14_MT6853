@@ -18,6 +18,7 @@
 #endif
 
 #include "policy/allowlist.h"
+#include "ksu.h"
 #include "hook/setuid_hook.h"
 #include "klog.h" // IWYU pragma: keep
 #include "manager/manager_identity.h"
@@ -86,6 +87,9 @@ static void ksu_handle_susfs_setresuid(uid_t old_uid, uid_t new_uid, bool zygote
 
 int ksu_handle_setresuid(uid_t ruid, uid_t euid, uid_t suid)
 {
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return 0;
+
     (void)suid;
 #ifdef CONFIG_KSU_SUSFS
     uid_t old_uid = current_uid().val;

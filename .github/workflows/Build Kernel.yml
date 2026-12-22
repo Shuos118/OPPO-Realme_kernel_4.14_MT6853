@@ -240,6 +240,7 @@ jobs:
               || { echo "下载 SUSFS inline hook 脚本失败"; exit 1; }
             bash susfs_inline_hook_patches.sh || { echo "inline hook 应用失败"; exit 1; }
             python3 ci/finasu-4.14-inline-compat.py || { echo "FinaSU inline preinit 修复失败"; exit 1; }
+            python3 ci/finasu-4.14-boot-guard.py || { echo "FinaSU inline boot guard failed"; exit 1; }
             sh FinaSU/kernel/tools/check_susfs_inline.sh . || { echo "SUSFS Inline hook 检查失败"; exit 1; }
           fi
           echo "KSU_LOG: 应用 SELinux 隐藏补丁（4.14 备份 policydb 方案）"

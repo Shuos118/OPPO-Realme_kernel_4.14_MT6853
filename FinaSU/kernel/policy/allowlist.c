@@ -342,6 +342,9 @@ bool ksu_is_uid_granted_root(uid_t uid)
 
 bool __ksu_is_allow_uid_for_current(uid_t uid)
 {
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return false;
+
     if (unlikely(uid == SHELL_UID) && !ksu_shell_su_allowed_for_current()) {
         return false;
     }

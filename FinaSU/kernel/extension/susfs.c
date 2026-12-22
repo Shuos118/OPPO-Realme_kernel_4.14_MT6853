@@ -85,6 +85,9 @@ static void inline_handle_init_exec(const char *path, struct user_arg_ptr *envp)
 static int inline_handle_execveat(int *fd, struct filename **filename_ptr, struct user_arg_ptr *argv,
                                   struct user_arg_ptr *envp, int *flags)
 {
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return -EINVAL;
+
     struct ksu_sulog_pending_event *pending_root = NULL;
     struct ksu_sulog_pending_event *pending_sucompat = NULL;
     const char __user *const __user *argv_user = argv ? inline_argv_ptr(argv) : NULL;
@@ -142,6 +145,9 @@ int ksu_handle_post_execveat_sucompat(int *fd, struct filename **filename_ptr, v
 {
     int ret;
 
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return 0;
+
     if (retval && *retval < 0)
         return 0;
 
@@ -155,6 +161,9 @@ int ksu_handle_post_execveat_sucompat(int *fd, struct filename **filename_ptr, v
 
 int ksu_handle_faccessat(int *dfd, struct filename **filename, int *mode, int *unused_flags)
 {
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return 0;
+
     if (!inline_filename_valid(filename) || strcmp((*filename)->name, SU_PATH) || !inline_sucompat_allowed() ||
         !inline_ksud_exists())
         return 0;
@@ -197,11 +206,17 @@ int ksu_handle_stat(int *dfd, struct filename **filename, int *flags)
 
 void ksu_handle_sys_read(unsigned int fd)
 {
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return;
+
     ksu_handle_init_rc_read(fd);
 }
 
 void ksu_handle_vfs_fstat(int fd, loff_t *size)
 {
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return;
+
     if (size)
         ksu_handle_init_rc_fstat(fd, size);
 }
@@ -224,6 +239,9 @@ static int inline_install_fd(void __user **arg)
 
 int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd, void __user **arg)
 {
+    if (unlikely(!READ_ONCE(ksu_inline_hook_ready)))
+        return -EINVAL;
+
     if (magic1 != KSU_INSTALL_MAGIC1)
         return -EINVAL;
 
