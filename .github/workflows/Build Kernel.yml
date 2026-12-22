@@ -224,8 +224,17 @@ jobs:
         elif [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
           echo "KSU_LOG: Setup FinaSU"
           chmod +x FinaSU/setup.sh
-          ./FinaSU/setup.sh --ref v2.1.0
+          ./FinaSU/setup.sh --ref v2.1.1
           python3 ci/finasu-4.14-compat.py
+          if [ "${{ github.event.inputs.SUSFS }}" = "true" ]; then
+            echo "KSU_LOG: FinaSU + SUSFS -> 应用 SUSFS Inline hooks（内核侧 ksu_handle_* 调用点）"
+            curl -LfsS \
+              https://raw.githubusercontent.com/JackA1ltman/NonGKI_Kernel_Build_2nd/mainline/Patches/susfs_inline_hook_patches.sh \
+              -o susfs_inline_hook_patches.sh \
+              || { echo "下载 SUSFS inline hook 脚本失败"; exit 1; }
+            bash susfs_inline_hook_patches.sh || { echo "inline hook 应用失败"; exit 1; }
+            sh FinaSU/kernel/tools/check_susfs_inline.sh . || { echo "SUSFS Inline hook 检查失败"; exit 1; }
+          fi
           echo "KSU_LOG: 应用 SELinux 隐藏补丁（4.14 备份 policydb 方案）"
           patch -p1 < Patches/selinux-hide-4.14.patch || { echo "SELinux hide patch 应用失败"; exit 1; }
         else
@@ -276,9 +285,9 @@ jobs:
             if [ "$val" = "y" ]; then ./scripts/config --file out/.config --enable "$sym"; else ./scripts/config --file out/.config --disable "$sym"; fi
           done
           if [ "${{ github.event.inputs.SUSFS }}" = "true" ]; then
-            echo "KSU_LOG: FinaSU + SUSFS -> Tracepoint 后端 + CONFIG_KSU_SUSFS"
+            echo "KSU_LOG: FinaSU + SUSFS -> SUSFS Inline 后端 + CONFIG_KSU_SUSFS"
             ./scripts/config --file out/.config \
-              --enable KSU_SUSFS --enable KSU_HOOK_TRACEPOINT --disable KSU_HOOK_SUSFS_INLINE
+              --enable KSU_SUSFS --enable KSU_HOOK_SUSFS_INLINE --disable KSU_HOOK_TRACEPOINT
           else
             echo "KSU_LOG: FinaSU 不启用 SUSFS -> Tracepoint 后端"
             ./scripts/config --file out/.config \
@@ -445,9 +454,11 @@ jobs:
 
         if [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
           grep -qx 'CONFIG_KSU=y' out/.config || { echo "FinaSU 配置未生效：CONFIG_KSU"; exit 1; }
-          grep -qx 'CONFIG_KSU_HOOK_TRACEPOINT=y' out/.config || { echo "FinaSU 配置未生效：CONFIG_KSU_HOOK_TRACEPOINT"; exit 1; }
           if [ "${{ github.event.inputs.SUSFS }}" = "true" ]; then
             grep -qx 'CONFIG_KSU_SUSFS=y' out/.config || { echo "FinaSU SUSFS 配置未生效：CONFIG_KSU_SUSFS"; exit 1; }
+            grep -qx 'CONFIG_KSU_HOOK_SUSFS_INLINE=y' out/.config || { echo "FinaSU 配置未生效：CONFIG_KSU_HOOK_SUSFS_INLINE"; exit 1; }
+          else
+            grep -qx 'CONFIG_KSU_HOOK_TRACEPOINT=y' out/.config || { echo "FinaSU 配置未生效：CONFIG_KSU_HOOK_TRACEPOINT"; exit 1; }
           fi
         fi
 

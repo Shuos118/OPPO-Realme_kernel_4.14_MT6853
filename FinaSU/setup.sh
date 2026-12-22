@@ -14,8 +14,8 @@
 #   除此之外不写入、不覆盖、不删除任何原有文件。
 #
 # 用法（在内核源码根目录，即包含 drivers/ 的目录执行）：
-#   ./finasu/setup.sh                     # 克隆 FinaSU（默认 ref v2.1.0）并接入
-#   ./finasu/setup.sh --ref v2.1.0        # 指定 FinaSU 版本
+#   ./finasu/setup.sh                     # 克隆 FinaSU（默认 ref v2.1.1）并接入
+#   ./finasu/setup.sh --ref v2.1.1        # 指定 FinaSU 版本
 #   ./finasu/setup.sh --dir /path/to/FinaSU   # 使用已有的 FinaSU 检出，不克隆
 #   ./finasu/setup.sh --check             # 只校验接入状态，不做任何改动
 #   ./finasu/setup.sh --cleanup           # 移除软链与 FinaSU 检出，恢复原状
@@ -25,7 +25,7 @@
 set -eu
 
 FINASU_URL="${FINASU_URL:-https://github.com/LyraVoid/FinaSU.git}"
-FINASU_REF="${FINASU_REF:-v2.1.0}"
+FINASU_REF="${FINASU_REF:-v2.1.1}"
 FINASU_DIR_OVERRIDE="${FINASU_DIR:-}"
 
 log() { echo "[finasu] $*"; }

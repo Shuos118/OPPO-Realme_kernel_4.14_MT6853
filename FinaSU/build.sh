@@ -14,7 +14,7 @@
 # 用法（在内核源码根目录执行）：
 #   ./finasu/build.sh                 # Tracepoint 后端，常规构建
 #   ./finasu/build.sh --susfs-inline  # SUSFS Inline 后端（需内核侧 SUSFS patch 已应用）
-#   ./finasu/build.sh --ref v2.1.0    # 指定 FinaSU 版本
+#   ./finasu/build.sh --ref v2.1.1    # 指定 FinaSU 版本
 #   ./finasu/build.sh --jobs 16      # 指定并行度
 #
 # 环境变量：
@@ -28,7 +28,7 @@ ROOT=$(pwd)
 [ -d "$ROOT/drivers" ] || { echo "[finasu][ERROR] 请在内核源码根目录执行" >&2; exit 1; }
 
 SUSFS_INLINE=0
-FINASU_REF="${FINASU_REF:-v2.1.0}"
+FINASU_REF="${FINASU_REF:-v2.1.1}"
 JOBS="${JOBS:-$(nproc)}"
 
 while [ $# -gt 0 ]; do

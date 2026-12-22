@@ -39,6 +39,12 @@ static struct policydb *get_policydb(void)
 
 void apply_kernelsu_rules()
 {
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
+	{
+		extern void ksu_selinux_hide_take_backup(void);
+		ksu_selinux_hide_take_backup();
+	}
+#endif
 	if (!getenforce()) {
 		pr_info("SELinux permissive or disabled, apply rules!");
 	}
