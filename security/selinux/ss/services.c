@@ -3720,27 +3720,41 @@ int security_read_policy(struct selinux_state *state,
 	struct policydb *policydb = &state->ss->policydb;
 	int rc;
 	struct policy_file fp;
+	size_t alloc_len;
 
 	if (!state->initialized)
 		return -EINVAL;
 
-	*len = security_policydb_len(state);
+	alloc_len = security_policydb_len(state);
 
-	*data = vmalloc_user(*len);
-	if (!*data)
-		return -ENOMEM;
+	for (;;) {
+		*data = vmalloc_user(alloc_len);
+		if (!*data)
+			return -ENOMEM;
 
-	fp.data = *data;
-	fp.len = *len;
+		fp.data = *data;
+		fp.len = alloc_len;
 
-	read_lock(&state->ss->policy_rwlock);
-	rc = policydb_write(policydb, &fp);
-	read_unlock(&state->ss->policy_rwlock);
+		read_lock(&state->ss->policy_rwlock);
+		rc = policydb_write(policydb, &fp);
+		read_unlock(&state->ss->policy_rwlock);
 
-	if (rc)
-		return rc;
+		if (!rc) {
+			*len = (unsigned long)fp.data - (unsigned long)*data;
+			return 0;
+		}
 
-	*len = (unsigned long)fp.data - (unsigned long)*data;
-	return 0;
+		vfree(*data);
+		*data = NULL;
 
+		/* 4.14: policydb->len is the size read at load time. KSU/SUSFS
+		 * append types and rules in memory, so the serialized form can be
+		 * larger. put_entry() now reports -ENOSPC; grow and retry.
+		 */
+		if (rc != -ENOSPC || alloc_len >= 64 * 1024 * 1024)
+			return rc;
+		alloc_len *= 2;
+		if (alloc_len > 64 * 1024 * 1024)
+			alloc_len = 64 * 1024 * 1024;
+	}
 }
