@@ -226,6 +226,7 @@ jobs:
             # SELinux 策略隐藏（4.14 适配：备份 policydb + selinuxfs 查询过滤，依赖 ci/compat_features_4_14.c）
             echo "KSU_LOG: 应用 SELinux 隐藏补丁（4.14 备份 policydb 方案）"
             echo "KSU_LOG: SKIP selinux-hide-4.14.patch for SukiSU-Nova reference (upstream issue)"
+            echo 'void ksu_selinux_hide_take_backup(void) {}' >> drivers/kernelsu/selinux/rules.c
           fi
         elif [ "${{ github.event.inputs.SU }}" = "FinaSU" ]; then
           echo "KSU_LOG: Setup FinaSU"
